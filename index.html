@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Crèche Facility – Staff Survey</title>
+<style>
+  :root { --blue:#1F3A68; --line:#d6dbe4; --bg:#f3f5f9; --ok:#1e7b3a; --err:#b3261e; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); font-family:Arial, Helvetica, sans-serif; color:#1b1f27; font-size:15px; }
+  .wrap { max-width:680px; margin:0 auto; padding:16px; }
+  .hero { background:#fff; border:1px solid var(--line); border-radius:10px; overflow:hidden; margin-bottom:14px; }
+  .banner { display:block; width:100%; max-height:220px; object-fit:cover; }
+  .hero-body { padding:16px; border-top:4px solid var(--blue); }
+  .hero h1 { margin:0; font-size:20px; color:var(--blue); }
+  .sub { font-size:13px; color:#5b6472; margin:4px 0 12px; }
+  .cp { display:flex; align-items:center; gap:12px; padding:10px; background:var(--bg); border-radius:8px; margin-bottom:12px; }
+  .cp img { width:64px; height:64px; border-radius:50%; object-fit:cover; object-position:top; flex-shrink:0; }
+  .cp-note { font-size:12px; color:#5b6472; }
+  .cp-name { font-weight:bold; font-size:14px; }
+  .creche img, .creche svg { display:block; width:100%; border-radius:8px; max-height:200px; object-fit:cover; }
+  .intro { margin:12px 0 0; font-size:13px; line-height:1.55; color:#3a4150; }
+  .card { background:#fff; border:1px solid var(--line); border-radius:10px; padding:16px; margin-bottom:12px; }
+  .card h2 { margin:0 0 12px; font-size:15px; color:var(--blue); }
+  .q { margin-bottom:16px; }
+  .q:last-child { margin-bottom:0; }
+  .lbl { display:block; font-weight:bold; margin-bottom:6px; }
+  .req { color:var(--err); }
+  .hint { font-size:12px; color:#5b6472; margin:-2px 0 6px; }
+  input[type=text], input[type=tel], input[type=date], input[type=number], textarea {
+    width:100%; padding:10px; border:1px solid var(--line); border-radius:6px; font-size:15px; font-family:inherit; }
+  textarea { min-height:70px; }
+  .opts label { display:flex; align-items:center; gap:8px; padding:7px 0; cursor:pointer; }
+  .opts input { width:18px; height:18px; margin:0; flex-shrink:0; }
+  .emp { margin-top:10px; padding:10px 12px; border-radius:6px; font-size:14px; display:none; }
+  .emp.found { display:block; background:#e8f5ec; border:1px solid #b9dfc4; }
+  .emp.miss { display:block; background:#fdecea; border:1px solid #f3c2bd; color:var(--err); }
+  .emp table { border-collapse:collapse; }
+  .emp td { padding:2px 10px 2px 0; }
+  .emp td:first-child { color:#5b6472; }
+  .hide { display:none !important; }
+  .err { color:var(--err); font-size:13px; margin-top:4px; display:none; }
+  .q.bad .err { display:block; }
+  .q.bad input[type=text], .q.bad input[type=tel], .q.bad input[type=date] { border-color:var(--err); }
+  button { width:100%; padding:14px; background:var(--blue); color:#fff; border:0; border-radius:8px;
+    font-size:16px; font-weight:bold; cursor:pointer; }
+  button:disabled { opacity:.6; }
+  .msg { text-align:center; padding:30px 16px; }
+  input[type=file] { width:100%; padding:10px; border:1px dashed var(--line); border-radius:6px; background:var(--bg); font-size:14px; }
+  .photo-prev { display:block; max-width:100%; max-height:240px; margin-top:8px; border-radius:6px; }
+  .msg h2 { color:var(--ok); font-size:18px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="hero">
+    <img id="banner" class="banner hide" alt="Warangal Police Commissionerate">
+    <div class="hero-body">
+      <h1 id="title"></h1>
+      <div class="sub" id="subtitle"></div>
+      <div class="cp hide" id="cpBox">
+        <img id="cpImg" alt="Commissioner of Police">
+        <div><div class="cp-note">As per the orders of</div><div class="cp-name" id="cpName"></div></div>
+      </div>
+      <div class="creche" id="crecheBox">
+        <svg viewBox="0 0 640 220" role="img" aria-label="Illustration of a crèche with children playing">
+          <rect width="640" height="220" fill="#EAF3FB"/>
+          <circle cx="560" cy="48" r="26" fill="#F6C451"/>
+          <rect x="0" y="178" width="640" height="42" fill="#BFE0B4"/>
+          <path d="M170 92 L270 34 L370 92 Z" fill="#E07A5F"/>
+          <rect x="186" y="92" width="168" height="90" fill="#FFF7E8"/>
+          <rect x="252" y="128" width="36" height="54" rx="4" fill="#3D6FA8"/>
+          <rect x="204" y="110" width="32" height="28" rx="3" fill="#9CC9F0"/>
+          <rect x="304" y="110" width="32" height="28" rx="3" fill="#9CC9F0"/>
+          <circle cx="440" cy="128" r="11" fill="#8C5A3C"/>
+          <path d="M428 140 h24 l4 30 h-32 z" fill="#E86A92"/>
+          <rect x="430" y="170" width="6" height="12" fill="#8C5A3C"/><rect x="444" y="170" width="6" height="12" fill="#8C5A3C"/>
+          <circle cx="488" cy="136" r="10" fill="#6B4430"/>
+          <path d="M477 147 h22 l3 26 h-28 z" fill="#3FA796"/>
+          <rect x="479" y="173" width="6" height="9" fill="#6B4430"/><rect x="491" y="173" width="6" height="9" fill="#6B4430"/>
+          <rect x="80" y="158" width="22" height="22" fill="#F6C451"/><rect x="104" y="158" width="22" height="22" fill="#E07A5F"/>
+          <rect x="92" y="136" width="22" height="22" fill="#3D6FA8"/>
+          <circle cx="540" cy="168" r="12" fill="#E86A92"/>
+        </svg>
+      </div>
+      <p class="intro" id="intro"></p>
+    </div>
+  </div>
+
+  <div id="loading" class="card msg"><p>Loading the form…</p></div>
+  <form id="f" novalidate></form>
+  <div id="done" class="card msg hide"><h2 id="doneTitle">Thank you</h2><p id="doneTxt"></p></div>
+  <div id="closed" class="card msg hide"><h2 style="color:#b3261e">This form is closed.</h2><p>Thank you.</p></div>
+</div>
+
+<script>
+var API = 'https://script.google.com/macros/s/AKfycbx-Ylqv7hL72hvuBr2viG7p5iGN1zU-Ig4RRXSNzeUp8V3Wy3lwU5UssgeJuSGDVzy0Fw/exec';
+var CFG = {}, Q = [];
+
+/* Talks to the Google Sheet without any Google sign-in (works on phones with several Google accounts). */
+function apiGet(params) {
+  var qs = Object.keys(params).map(function (k) { return k + '=' + encodeURIComponent(params[k]); }).join('&');
+  return fetch(API + '?' + qs, { credentials: 'omit', redirect: 'follow' }).then(function (r) { if (!r.ok) throw r; return r.json(); });
+}
+function apiPost(body) {
+  return fetch(API, { method: 'POST', credentials: 'omit', redirect: 'follow',
+    headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(body) })
+    .then(function (r) { if (!r.ok) throw r; return r.json(); });
+}
+var google = { script: {} };
+Object.defineProperty(google.script, 'run', { get: function () {
+  var ok = function () {}, fail = function () {}, r = {
+    withSuccessHandler: function (f) { ok = f; return r; },
+    withFailureHandler: function (f) { fail = f; return r; },
+    lookupEmp: function (id) { apiGet({ api: 'lookup', id: id }).then(function (x) { ok(x); }, function (e) { fail(e); }); },
+    submitForm: function (d) { apiPost(d).then(function (x) { ok(x); }, function (e) { fail(e); }); }
+  };
+  return r;
+} });
+var emp = null, lastLook = '', lookupTimer = null, photoData = {}, photoBusy = {};
+
+function $(id) { return document.getElementById(id); }
+function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+
+function boot() {
+/* header */
+$('title').textContent = CFG.title; document.title = CFG.title;
+$('subtitle').textContent = CFG.subtitle;
+$('intro').textContent = CFG.intro;
+if (CFG.building) { $('banner').src = CFG.building; $('banner').classList.remove('hide'); }
+if (CFG.cp) { $('cpImg').src = CFG.cp; $('cpName').textContent = CFG.cpCaption; $('cpBox').classList.remove('hide'); }
+if (CFG.creche) { $('crecheBox').innerHTML = '<img alt="Crèche" src="' + esc(CFG.creche) + '">'; }
+$('loading').classList.add('hide');
+build();
+}
+
+/* answers: read live from the DOM */
+function fid(q, i) { return i ? q.key + '_' + i : q.key; }
+function getVal(id, type) {
+  if (type === 'photo') return photoData[id] || '';
+  if (type === 'radio') { var x = document.querySelector('input[name="' + id + '"]:checked'); return x ? x.value : ''; }
+  if (type === 'checkbox') return Array.prototype.map.call(document.querySelectorAll('input[name="' + id + '"]:checked'), function (x) { return x.value; });
+  if (type === 'confirm') { var c = $(id); return c && c.checked ? 'Yes' : ''; }
+  var el = $(id); return el ? el.value.trim() : '';
+}
+function qByKey(k) { for (var i = 0; i < Q.length; i++) if (Q[i].key === k) return Q[i]; return null; }
+function answerOf(k) { var q = qByKey(k); if (!q || !isShown(q)) return ''; var v = getVal(k, q.type); return Array.isArray(v) ? v.join(', ') : v; }
+
+/* "Show if": key | key=Val | key!=Val | key=A|B ; several joined with & */
+function isShown(q) {
+  if (!q.show) return true;
+  return q.show.split('&').every(function (part) {
+    part = part.trim(); if (!part) return true;
+    var m = part.match(/^([^!=]+?)\s*(!=|=)\s*(.*)$/);
+    if (!m) return answerOf(part) !== '';
+    var v = answerOf(m[1].trim()); if (v === '') return false;
+    var list = m[3].split('|').map(function (s) { return s.trim(); });
+    var hit = list.indexOf(v) > -1;
+    return m[2] === '=' ? hit : !hit;
+  });
+}
+
+/* render */
+function fieldHtml(q, i) {
+  var id = fid(q, i), req = q.required ? ' <span class="req">*</span>' : '', h = '';
+  var help = q.help ? '<div class="hint">' + esc(q.help) + '</div>' : '';
+  if (q.type === 'radio' || q.type === 'checkbox') {
+    h = '<span class="lbl">' + esc(q.q) + req + '</span>' + help + '<div class="opts">' +
+      q.options.map(function (o) { return '<label><input type="' + q.type + '" name="' + esc(id) + '" value="' + esc(o) + '"> ' + esc(o) + '</label>'; }).join('') +
+      '</div><div class="err">' + (q.type === 'radio' ? 'Choose one.' : 'Choose at least one.') + '</div>';
+  } else if (q.type === 'confirm') {
+    h = '<div class="opts"><label><input type="checkbox" id="' + esc(id) + '"> ' + esc(q.q) + req + '</label></div><div class="err">Confirm to submit.</div>';
+  } else if (q.type === 'photo') {
+    h = '<label class="lbl" for="' + esc(id) + '">' + esc(q.q) + req + '</label>' + help +
+      '<input type="file" accept="image/*" id="' + esc(id) + '"><img class="photo-prev hide" id="' + esc(id) + '_prev" alt="Selected photo">' +
+      '<div class="err">Choose a photo (JPG or PNG).</div>';
+  } else if (q.type === 'paragraph') {
+    h = '<label class="lbl" for="' + esc(id) + '">' + esc(q.q) + req + '</label>' + help + '<textarea id="' + esc(id) + '"></textarea><div class="err">Required.</div>';
+  } else {
+    var t = 'text', extra = '';
+    if (q.type === 'empid') { t = 'tel'; extra = ' inputmode="numeric" autocomplete="off"'; }
+    if (q.type === 'mobile') { t = 'tel'; extra = ' inputmode="numeric" maxlength="10"'; }
+    if (q.type === 'number') { t = 'tel'; extra = ' inputmode="numeric"'; }
+    if (q.type === 'date') t = 'date';
+    var msg = { empid: 'Enter a valid Employee ID found in records.', mobile: 'Enter a 10-digit mobile number.', date: 'Enter a valid date.', number: 'Enter a number.' }[q.type] || 'Required.';
+    h = '<label class="lbl" for="' + esc(id) + '">' + esc(q.q) + req + '</label>' + help +
+      '<input type="' + t + '" id="' + esc(id) + '"' + extra + '>' + (q.type === 'empid' ? '<div id="empBox" class="emp"></div>' : '') + '<div class="err">' + msg + '</div>';
+  }
+  return '<div class="q" data-id="' + esc(id) + '" data-key="' + esc(q.key) + '">' + h + '</div>';
+}
+
+function build() {
+  if (CFG.closed) { $('closed').classList.remove('hide'); return; }
+  var html = '', sections = [], bySec = {};
+  Q.forEach(function (q) {
+    var s = q.section || ' ';
+    if (!bySec[s]) { bySec[s] = []; sections.push(s); }
+    bySec[s].push(q);
+  });
+  sections.forEach(function (s, si) {
+    var qs = bySec[s], normal = qs.filter(function (q) { return !q.repeat; }), rep = qs.filter(function (q) { return q.repeat; });
+    if (normal.length) {
+      html += '<div class="card sec" data-sec="' + si + '"><h2>' + esc(s) + '</h2>' + normal.map(function (q) { return fieldHtml(q); }).join('') + '</div>';
+    }
+    if (rep.length) {
+      var by = rep[0].repeat;
+      for (var i = 1; i <= 9; i++) {
+        html += '<div class="card sec" data-rep="' + esc(by) + '" data-idx="' + i + '"><h2>' + esc(s) + ' – Child ' + i + '</h2>' + rep.map(function (q) { return fieldHtml(q, i); }).join('') + '</div>';
+      }
+    }
+  });
+  html += '<div class="card" id="submitCard"><button type="submit" id="btn">Submit</button><div id="subErr" class="err" style="text-align:center;margin-top:10px"></div></div>';
+  $('f').innerHTML = html;
+  refresh();
+}
+
+function questionFor(el) { var k = el.getAttribute('data-key'); return qByKey(k); }
+
+function refresh() {
+  document.querySelectorAll('#f .q').forEach(function (el) {
+    var q = questionFor(el); el.classList.toggle('hide', !isShown(q));
+  });
+  document.querySelectorAll('#f .card.sec').forEach(function (card) {
+    var rep = card.getAttribute('data-rep');
+    if (rep) {
+      var n = parseInt(answerOf(rep), 10) || 0, idx = Number(card.getAttribute('data-idx'));
+      if (idx > n) { card.classList.add('hide'); return; }
+    }
+    var anyShown = Array.prototype.some.call(card.querySelectorAll('.q'), function (el) { return !el.classList.contains('hide'); });
+    card.classList.toggle('hide', !anyShown);
+  });
+  var anyVisible = Array.prototype.some.call(document.querySelectorAll('#f .card.sec'), function (c) { return !c.classList.contains('hide'); });
+  $('submitCard').classList.toggle('hide', !anyVisible || !lastSectionReached());
+}
+function lastSectionReached() {
+  var conf = Q.filter(function (q) { return q.type === 'confirm'; })[0];
+  return conf ? isShown(conf) : true;
+}
+
+/* Employee ID lookup */
+function doLookup(input) {
+  var id = input.value.trim(), box = $('empBox');
+  if (id === lastLook) return; lastLook = id; emp = null;
+  if (!/^[0-9]{5,}$/.test(id)) { box.className = 'emp'; return; }
+  box.className = 'emp found'; box.textContent = 'Checking…';
+  google.script.run.withSuccessHandler(function (r) {
+    if (input.value.trim() !== id) return;
+    if (r.found) {
+      emp = r; emp._id = id; box.className = 'emp found';
+      box.innerHTML = '<table><tr><td>Name</td><td><b>' + esc(r.name) + '</b></td></tr><tr><td>G.No</td><td>' + esc(r.gno) +
+        '</td></tr><tr><td>Rank</td><td>' + esc(r.rank) + '</td></tr><tr><td>Station</td><td>' + esc(r.station) + '</td></tr></table>';
+      var nm = $('name'); if (nm && !nm.value.trim()) nm.value = r.name;
+    } else {
+      box.className = 'emp miss';
+      box.textContent = 'Not found in records. Check the number, or choose "No" above and enter your details.';
+    }
+  }).withFailureHandler(function () { box.className = 'emp miss'; box.textContent = 'Could not check now. Try again.'; lastLook = ''; })
+    .lookupEmp(id);
+}
+
+/* validation */
+function validOne(el) {
+  var q = questionFor(el), id = el.getAttribute('data-id'), v = getVal(id, q.type), empty = Array.isArray(v) ? !v.length : !v;
+  if (q.type === 'empid') return !!emp && v === emp._id;
+  if (q.type === 'photo' && photoBusy[id]) return false;
+  if (empty) return !q.required;
+  if (q.type === 'mobile') return /^[6-9][0-9]{9}$/.test(v);
+  if (q.type === 'number') return /^[0-9]+$/.test(v);
+  if (q.type === 'date') {
+    var d = new Date(v); if (isNaN(d)) return false;
+    var lim = {}; q.options.forEach(function (o) { var m = o.match(/^(min|max)\s*=\s*(\d{4}-\d{2}-\d{2})$/); if (m) lim[m[1]] = new Date(m[2]); });
+    if (lim.min && d < lim.min) return false;
+    if (lim.max && d > lim.max) return false;
+  }
+  return true;
+}
+function visibleQs() {
+  return Array.prototype.filter.call(document.querySelectorAll('#f .q'), function (el) { return !el.closest('.hide'); });
+}
+
+function processPhoto(input) {
+  var id = input.id, f = input.files && input.files[0], prev = $(id + '_prev'), qel = input.closest('.q');
+  delete photoData[id]; prev.classList.add('hide');
+  if (!f) return;
+  photoBusy[id] = true;
+  var url = URL.createObjectURL(f), img = new Image();
+  img.onload = function () {
+    var s = Math.min(1, 1280 / Math.max(img.width, img.height));
+    var c = document.createElement('canvas');
+    c.width = Math.round(img.width * s); c.height = Math.round(img.height * s);
+    c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+    photoData[id] = c.toDataURL('image/jpeg', 0.8);
+    prev.src = photoData[id]; prev.classList.remove('hide');
+    photoBusy[id] = false; URL.revokeObjectURL(url);
+  };
+  img.onerror = function () { photoBusy[id] = false; input.value = ''; URL.revokeObjectURL(url); if (qel) qel.classList.add('bad'); };
+  img.src = url;
+}
+
+document.addEventListener('change', function (e) {
+  if (e.target.type === 'file') processPhoto(e.target);
+  refresh(); var q = e.target.closest('.q'); if (q) q.classList.remove('bad'); });
+document.addEventListener('input', function (e) {
+  var qel = e.target.closest('.q'); if (qel) qel.classList.remove('bad');
+  if (qel && questionFor(qel).type === 'empid') {
+    var input = e.target; clearTimeout(lookupTimer);
+    lookupTimer = setTimeout(function () { doLookup(input); }, 400);
+  }
+});
+
+$('f').addEventListener('submit', function (e) {
+  e.preventDefault();
+  $('subErr').style.display = 'none';
+  var first = null;
+  visibleQs().forEach(function (el) { var ok = validOne(el); el.classList.toggle('bad', !ok); if (!ok && !first) first = el; });
+  if (first) { first.scrollIntoView({ behavior: 'smooth', block: 'center' }); return; }
+  var ans = {};
+  visibleQs().forEach(function (el) { var q = questionFor(el), id = el.getAttribute('data-id'); ans[id] = getVal(id, q.type); });
+  var btn = $('btn'); btn.disabled = true; btn.textContent = 'Submitting…';
+  google.script.run.withSuccessHandler(function (r) {
+    if (r.ok) {
+      $('f').classList.add('hide'); $('done').classList.remove('hide');
+      $('doneTxt').textContent = r.updated ? 'Your earlier response has been updated.' : (r.msg || CFG.thanks);
+      window.scrollTo(0, 0);
+    } else {
+      btn.disabled = false; btn.textContent = 'Submit';
+      $('subErr').textContent = r.msg; $('subErr').style.display = 'block';
+    }
+  }).withFailureHandler(function () {
+    btn.disabled = false; btn.textContent = 'Submit';
+    $('subErr').textContent = 'Could not submit. Check your internet and try again.'; $('subErr').style.display = 'block';
+  }).submitForm(ans);
+});
+
+apiGet({ api: 'config' }).then(function (c) {
+  CFG = c || {}; Q = CFG.questions || []; boot();
+}, function () {
+  $('loading').innerHTML = '<p>Could not load the form. Check your internet and refresh this page.</p>';
+});
+</script>
+</body>
+</html>
