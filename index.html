@@ -30,6 +30,8 @@
   input[type=text], input[type=tel], input[type=date], input[type=number], textarea {
     width:100%; padding:10px; border:1px solid var(--line); border-radius:6px; font-size:15px; font-family:inherit; }
   textarea { min-height:70px; }
+  select { width:100%; padding:10px; border:1px solid var(--line); border-radius:6px; font-size:15px; font-family:inherit; background:#fff; }
+  .q.bad select { border-color:var(--err); }
   .opts label { display:flex; align-items:center; gap:8px; padding:7px 0; cursor:pointer; }
   .opts input { width:18px; height:18px; margin:0; flex-shrink:0; }
   .emp { margin-top:10px; padding:10px 12px; border-radius:6px; font-size:14px; display:none; }
@@ -161,21 +163,27 @@ function isShown(q) {
 }
 
 /* render */
-function fieldHtml(q, i) {
+function fieldHtml(q, i, inline) {
+  var label = inline ? (q.q.indexOf('{n}') > -1 ? q.q.replace('{n}', i) : q.q + ' – Child ' + i) : q.q;
   var id = fid(q, i), req = q.required ? ' <span class="req">*</span>' : '', h = '';
   var help = q.help ? '<div class="hint">' + esc(q.help) + '</div>' : '';
   if (q.type === 'radio' || q.type === 'checkbox') {
-    h = '<span class="lbl">' + esc(q.q) + req + '</span>' + help + '<div class="opts">' +
+    h = '<span class="lbl">' + esc(label) + req + '</span>' + help + '<div class="opts">' +
       q.options.map(function (o) { return '<label><input type="' + q.type + '" name="' + esc(id) + '" value="' + esc(o) + '"> ' + esc(o) + '</label>'; }).join('') +
       '</div><div class="err">' + (q.type === 'radio' ? 'Choose one.' : 'Choose at least one.') + '</div>';
   } else if (q.type === 'confirm') {
-    h = '<div class="opts"><label><input type="checkbox" id="' + esc(id) + '"> ' + esc(q.q) + req + '</label></div><div class="err">Confirm to submit.</div>';
+    h = '<div class="opts"><label><input type="checkbox" id="' + esc(id) + '"> ' + esc(label) + req + '</label></div><div class="err">Confirm to submit.</div>';
   } else if (q.type === 'photo') {
-    h = '<label class="lbl" for="' + esc(id) + '">' + esc(q.q) + req + '</label>' + help +
+    h = '<label class="lbl" for="' + esc(id) + '">' + esc(label) + req + '</label>' + help +
       '<input type="file" accept="image/*" id="' + esc(id) + '"><img class="photo-prev hide" id="' + esc(id) + '_prev" alt="Selected photo">' +
       '<div class="err">Choose a photo (JPG or PNG).</div>';
+  } else if (q.type === 'select') {
+    h = '<label class="lbl" for="' + esc(id) + '">' + esc(label) + req + '</label>' + help +
+      '<select id="' + esc(id) + '"><option value="">Select…</option>' +
+      q.options.map(function (o) { return '<option value="' + esc(o) + '">' + esc(o) + '</option>'; }).join('') +
+      '</select><div class="err">Choose one.</div>';
   } else if (q.type === 'paragraph') {
-    h = '<label class="lbl" for="' + esc(id) + '">' + esc(q.q) + req + '</label>' + help + '<textarea id="' + esc(id) + '"></textarea><div class="err">Required.</div>';
+    h = '<label class="lbl" for="' + esc(id) + '">' + esc(label) + req + '</label>' + help + '<textarea id="' + esc(id) + '"></textarea><div class="err">Required.</div>';
   } else {
     var t = 'text', extra = '';
     if (q.type === 'empid') { t = 'tel'; extra = ' inputmode="numeric" autocomplete="off"'; }
@@ -183,10 +191,11 @@ function fieldHtml(q, i) {
     if (q.type === 'number') { t = 'tel'; extra = ' inputmode="numeric"'; }
     if (q.type === 'date') t = 'date';
     var msg = { empid: 'Enter a valid Employee ID found in records.', mobile: 'Enter a 10-digit mobile number.', date: 'Enter a valid date.', number: 'Enter a number.' }[q.type] || 'Required.';
-    h = '<label class="lbl" for="' + esc(id) + '">' + esc(q.q) + req + '</label>' + help +
+    h = '<label class="lbl" for="' + esc(id) + '">' + esc(label) + req + '</label>' + help +
       '<input type="' + t + '" id="' + esc(id) + '"' + extra + '>' + (q.type === 'empid' ? '<div id="empBox" class="emp"></div>' : '') + '<div class="err">' + msg + '</div>';
   }
-  return '<div class="q" data-id="' + esc(id) + '" data-key="' + esc(q.key) + '">' + h + '</div>';
+  var rp = inline ? ' data-rep="' + esc(q.repeat) + '" data-idx="' + i + '"' : '';
+  return '<div class="q" data-id="' + esc(id) + '" data-key="' + esc(q.key) + '"' + rp + '>' + h + '</div>';
 }
 
 function build() {
@@ -199,10 +208,10 @@ function build() {
   });
   sections.forEach(function (s, si) {
     var qs = bySec[s], normal = qs.filter(function (q) { return !q.repeat; }), rep = qs.filter(function (q) { return q.repeat; });
-    if (normal.length) {
-      html += '<div class="card sec" data-sec="' + si + '"><h2>' + esc(s) + '</h2>' + normal.map(function (q) { return fieldHtml(q); }).join('') + '</div>';
-    }
-    if (rep.length) {
+    var inner = normal.map(function (q) { return fieldHtml(q); }).join('');
+    if (rep.length === 1) { for (var j = 1; j <= 9; j++) inner += fieldHtml(rep[0], j, true); }
+    if (inner) html += '<div class="card sec" data-sec="' + si + '"><h2>' + esc(s) + '</h2>' + inner + '</div>';
+    if (rep.length > 1) {
       var by = rep[0].repeat;
       for (var i = 1; i <= 9; i++) {
         html += '<div class="card sec" data-rep="' + esc(by) + '" data-idx="' + i + '"><h2>' + esc(s) + ' – Child ' + i + '</h2>' + rep.map(function (q) { return fieldHtml(q, i); }).join('') + '</div>';
@@ -218,7 +227,9 @@ function questionFor(el) { var k = el.getAttribute('data-key'); return qByKey(k)
 
 function refresh() {
   document.querySelectorAll('#f .q').forEach(function (el) {
-    var q = questionFor(el); el.classList.toggle('hide', !isShown(q));
+    var q = questionFor(el), show = isShown(q), rp = el.getAttribute('data-rep');
+    if (show && rp) show = Number(el.getAttribute('data-idx')) <= (parseInt(answerOf(rp), 10) || 0);
+    el.classList.toggle('hide', !show);
   });
   document.querySelectorAll('#f .card.sec').forEach(function (card) {
     var rep = card.getAttribute('data-rep');
